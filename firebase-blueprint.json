@@ -1,0 +1,1402 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user identity record with strict self-only access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Restaurant profile, tax configuration, and Merchant UPI payment QR details.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "address": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "gstPercent": { "type": "number" },
+        "merchantUpiId": { "type": "string", "minLength": 3, "maxLength": 100, "pattern": "^[a-zA-Z0-9._\\-]+@[a-zA-Z0-9.\\-]+$" },
+        "merchantAccountName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "qrMode": { "type": "string", "enum": ["upi_generated"] },
+        "qrUpdatedAt": { "type": "string", "format": "date-time" },
+        "isDemoSeed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "name",
+        "tagline",
+        "address",
+        "phone",
+        "logoUrl",
+        "gstPercent",
+        "merchantUpiId",
+        "merchantAccountName",
+        "qrMode",
+        "qrUpdatedAt",
+        "isDemoSeed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Role and default-deny permission assignment for restaurant owner, kitchen chef, or delivery staff.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "enum": ["owner", "kitchen", "delivery"] },
+        "isActive": { "type": "boolean" },
+        "permissions": { "type": "object" },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "addedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "OwnerPrivateSettings": {
+      "title": "OwnerPrivateSettings",
+      "description": "Strictly owner-only private bank details, payout notes, and owner personal contact details.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerLegalName": { "type": "string", "maxLength": 120 },
+        "ownerPersonalPhone": { "type": "string", "maxLength": 30 },
+        "ownerPersonalEmail": { "type": "string", "maxLength": 200 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "bankAccountNumber": { "type": "string", "maxLength": 60 },
+        "bankIfsc": { "type": "string", "maxLength": 30 },
+        "accountHolderName": { "type": "string", "maxLength": 120 },
+        "payoutNotes": { "type": "string", "maxLength": 500 },
+        "confidentialNotes": { "type": "string", "maxLength": 1000 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["restaurantId", "updatedByUid", "updatedAt"]
+    },
+    "StaffPrivateRecord": {
+      "title": "StaffPrivateRecord",
+      "description": "Strictly owner-only HR and salary records per employee.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeCode": { "type": "string", "maxLength": 40 },
+        "monthlySalary": { "type": "number" },
+        "payoutAccountMasked": { "type": "string", "maxLength": 80 },
+        "emergencyContact": { "type": "string", "maxLength": 120 },
+        "hrNotes": { "type": "string", "maxLength": 600 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "restaurantId", "updatedByUid", "updatedAt"]
+    },
+    "StaffActivityLog": {
+      "title": "StaffActivityLog",
+      "description": "Immutable login, permission change, and security event audit log readable only by owners.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 60 },
+        "detail": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["restaurantId", "actorUid", "action", "detail", "createdAt"]
+    },
+    "CustomerRecord": {
+      "title": "CustomerRecord",
+      "description": "Restaurant-scoped customer profile with explicit consent and privacy deletion controls. Readable strictly by the customer themselves or the restaurant owner.",
+      "type": "object",
+      "properties": {
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "defaultAddress": { "type": "string", "maxLength": 400 },
+        "consentAccepted": { "type": "boolean" },
+        "consentAcceptedAt": { "type": "string", "format": "date-time" },
+        "privacyDeletionRequested": { "type": "boolean" },
+        "privacyDeletionRequestedAt": { "type": "string", "format": "date-time" },
+        "totalOrders": { "type": "number" },
+        "verifiedOrders": { "type": "number" },
+        "totalSpend": { "type": "number" },
+        "lastOrderAt": { "type": "string", "format": "date-time" },
+        "ownerNotes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "customerUid",
+        "restaurantId",
+        "displayName",
+        "email",
+        "phone",
+        "consentAccepted",
+        "totalOrders",
+        "verifiedOrders",
+        "totalSpend",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KitchenTicket": {
+      "title": "KitchenTicket",
+      "description": "Kitchen-safe preparation ticket projection containing zero prices, payment data, customer phone/email, or delivery addresses.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "orderType": { "type": "string", "enum": ["dine_in", "takeaway", "delivery"] },
+        "tableNumber": { "type": "string", "maxLength": 24 },
+        "seatLabels": { "type": "array" },
+        "items": { "type": "array" },
+        "kitchenNotes": { "type": "string", "maxLength": 300 },
+        "pickupToken": { "type": "string", "maxLength": 32 },
+        "kitchenStatus": { "type": "string", "enum": ["approved_sent_to_kitchen", "preparing", "ready", "served"] },
+        "prepStartedAt": { "type": "string", "format": "date-time" },
+        "readyAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "approvedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "restaurantId",
+        "customerUid",
+        "orderNumber",
+        "orderType",
+        "items",
+        "kitchenStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "Food or Beverage catalog category with custom icon, image, sort order, and active state.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "group": { "type": "string", "enum": ["food", "beverage"] },
+        "iconName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "name",
+        "group",
+        "iconName",
+        "imageUrl",
+        "sortOrder",
+        "isActive",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RestaurantTable": {
+      "title": "RestaurantTable",
+      "description": "Restaurant floor table with seating capacity, section, QR token, and cleaning/reservation state.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tableNumber": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "capacity": { "type": "number" },
+        "manualState": { "type": "string", "enum": ["active", "reserved", "cleaning"] },
+        "qrToken": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "activeSessionId": { "type": "string", "maxLength": 128 },
+        "isDemoSeed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "tableNumber",
+        "section",
+        "capacity",
+        "manualState",
+        "qrToken",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TableSeat": {
+      "title": "TableSeat",
+      "description": "Individual seat inside a restaurant table with free/occupied/reserved tracking (no customer PII).",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tableId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "seatNumber": { "type": "number" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["free", "occupied", "reserved", "cleaning"] },
+        "currentOrderId": { "type": "string", "maxLength": 128 },
+        "currentSessionId": { "type": "string", "maxLength": 128 },
+        "occupiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "tableId",
+        "seatNumber",
+        "label",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiningSession": {
+      "title": "DiningSession",
+      "description": "Consolidated table dining session tracking per-customer payment progress without PII.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tableId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tableNumber": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "billNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "punchlineId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "punchlineText": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "punchlineCategory": {
+          "type": "string",
+          "enum": [
+            "food_humor",
+            "hunger",
+            "pizza",
+            "cold_drinks",
+            "dessert",
+            "group_dining",
+            "table",
+            "chef",
+            "checkout",
+            "weekend",
+            "late_night"
+          ]
+        },
+        "status": { "type": "string", "enum": ["active", "closed"] },
+        "splitMode": { "type": "string", "enum": ["consolidated", "equal", "by_seat"] },
+        "splitCount": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "consolidatedTotal": { "type": "number" },
+        "verifiedPaidTotal": { "type": "number" },
+        "outstandingTotal": { "type": "number" },
+        "billPaymentStatus": { "type": "string", "enum": ["unpaid", "partially_paid", "paid"] },
+        "orderCount": { "type": "number" },
+        "verifiedOrderCount": { "type": "number" },
+        "lastOrderId": { "type": "string", "maxLength": 128 },
+        "orderSummaries": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "tableId",
+        "tableNumber",
+        "status",
+        "splitMode",
+        "splitCount",
+        "consolidatedTotal",
+        "verifiedPaidTotal",
+        "outstandingTotal",
+        "billPaymentStatus",
+        "orderCount",
+        "verifiedOrderCount",
+        "orderSummaries",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WifiSettings": {
+      "title": "WifiSettings",
+      "description": "Private Wi-Fi credentials accessible only to authorized staff and verified paid guests.",
+      "type": "object",
+      "properties": {
+        "ssid": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "password": { "type": "string", "maxLength": 100 },
+        "encryption": { "type": "string", "enum": ["WPA", "WEP", "nopass"] },
+        "hidden": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ssid", "password", "encryption", "hidden", "updatedByUid", "updatedAt"]
+    },
+    "WifiPass": {
+      "title": "WifiPass",
+      "description": "Payment-verified guest pass unlocking read access to restaurant Wi-Fi credentials.",
+      "type": "object",
+      "properties": {
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "grantedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerUid", "orderId", "grantedByUid", "grantedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Menu item with category, pricing, optional discounts, variants, toppings, popularity flags, and live stock availability.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 400 },
+        "price": { "type": "number" },
+        "regularPrice": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "prepTimeMinutes": { "type": "number" },
+        "dietary": { "type": "string", "enum": ["veg", "non_veg"] },
+        "isAvailable": { "type": "boolean" },
+        "stockQty": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "stockStatus": { "type": "string", "enum": ["in_stock", "low_stock", "out_of_stock"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "visualVariant": { "type": "string", "enum": ["coffee", "fries", "dessert", "coldbrew", "plate"] },
+        "isFeatured": { "type": "boolean" },
+        "isPopular": { "type": "boolean" },
+        "isBestseller": { "type": "boolean" },
+        "hasVariants": { "type": "boolean" },
+        "variants": { "type": "array" },
+        "toppings": { "type": "array" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "category",
+        "description",
+        "price",
+        "prepTimeMinutes",
+        "dietary",
+        "stockQty",
+        "lowStockThreshold",
+        "stockStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock movement history entry recording inventory changes, actor, reason, and order linkage.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "menuItemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "menuItemName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "variantId": { "type": "string", "maxLength": 128 },
+        "variantLabel": { "type": "string", "maxLength": 60 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["owner", "kitchen", "admin"] },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "initial_stock",
+            "manual_adjustment",
+            "restock",
+            "marked_out_of_stock",
+            "order_approved_deduction"
+          ]
+        },
+        "previousQty": { "type": "number" },
+        "changeQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "menuItemId",
+        "menuItemName",
+        "actorUid",
+        "actorName",
+        "actorRole",
+        "reason",
+        "previousQty",
+        "changeQty",
+        "newQty",
+        "note",
+        "createdAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with instant bill number, independent 100% payment verification, two-step owner kitchen approval, and dining session link.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "billNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "punchlineId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "punchlineText": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "punchlineCategory": {
+          "type": "string",
+          "enum": [
+            "food_humor",
+            "hunger",
+            "pizza",
+            "cold_drinks",
+            "dessert",
+            "group_dining",
+            "table",
+            "chef",
+            "checkout",
+            "weekend",
+            "late_night"
+          ]
+        },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "orderType": { "type": "string", "enum": ["dine_in", "takeaway"] },
+        "tableId": { "type": "string", "maxLength": 128 },
+        "tableNumber": { "type": "string", "maxLength": 24 },
+        "seatIds": { "type": "array" },
+        "seatLabels": { "type": "array" },
+        "partySize": { "type": "number" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "qrToken": { "type": "string", "maxLength": 64 },
+        "isJointOrder": { "type": "boolean" },
+        "jointParticipants": { "type": "array" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "discountLabel": { "type": "string", "maxLength": 80 },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "submittedAmount": { "type": "number" },
+        "verifiedPaidAmount": { "type": "number" },
+        "outstandingAmount": { "type": "number" },
+        "paymentStatus": {
+          "type": "string",
+          "enum": [
+            "unpaid",
+            "payment_submitted",
+            "partially_paid",
+            "paid_awaiting_approval",
+            "verified",
+            "rejected"
+          ]
+        },
+        "kitchenStatus": {
+          "type": "string",
+          "enum": [
+            "awaiting_payment",
+            "awaiting_owner_approval",
+            "approved_sent_to_kitchen",
+            "preparing",
+            "ready",
+            "served"
+          ]
+        },
+        "kitchenTicketIssued": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "awaiting_payment_verification",
+            "payment_verified",
+            "preparing",
+            "ready",
+            "completed",
+            "payment_rejected"
+          ]
+        },
+        "upiReferenceInput": { "type": "string", "maxLength": 40 },
+        "kitchenNotes": { "type": "string", "maxLength": 300 },
+        "rejectionReason": { "type": "string", "maxLength": 240 },
+        "verifiedByUid": { "type": "string", "maxLength": 128 },
+        "approvedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "paymentVerifiedAt": { "type": "string", "format": "date-time" },
+        "kitchenApprovedAt": { "type": "string", "format": "date-time" },
+        "acceptedAt": { "type": "string", "format": "date-time" },
+        "prepStartedAt": { "type": "string", "format": "date-time" },
+        "readyAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "orderNumber",
+        "customerUid",
+        "customerName",
+        "customerPhone",
+        "orderType",
+        "isJointOrder",
+        "items",
+        "subtotal",
+        "taxAmount",
+        "totalAmount",
+        "submittedAmount",
+        "verifiedPaidAmount",
+        "outstandingAmount",
+        "paymentStatus",
+        "kitchenStatus",
+        "kitchenTicketIssued",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderAuditLog": {
+      "title": "OrderAuditLog",
+      "description": "Immutable audit trail for order creation, payment submissions, owner verifications, kitchen approvals, and prep state transitions.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderNumber": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorRole": { "type": "string", "enum": ["customer", "owner", "kitchen", "admin"] },
+        "action": {
+          "type": "string",
+          "enum": [
+            "order_created",
+            "customer_payment_submitted",
+            "owner_partial_payment_verified",
+            "owner_full_payment_verified",
+            "owner_payment_rejected",
+            "owner_approved_for_kitchen",
+            "kitchen_preparing",
+            "kitchen_ready",
+            "kitchen_served",
+            "seat_occupied",
+            "seat_vacated_cleaning",
+            "seat_cleaned_free"
+          ]
+        },
+        "amount": { "type": "number" },
+        "previousPaymentStatus": { "type": "string" },
+        "newPaymentStatus": { "type": "string" },
+        "previousKitchenStatus": { "type": "string" },
+        "newKitchenStatus": { "type": "string" },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "orderId",
+        "orderNumber",
+        "actorUid",
+        "actorRole",
+        "action",
+        "amount",
+        "previousPaymentStatus",
+        "newPaymentStatus",
+        "previousKitchenStatus",
+        "newKitchenStatus",
+        "note",
+        "createdAt"
+      ]
+    },
+    "PunchlineDocument": {
+      "title": "PunchlineDocument",
+      "description": "Original Hindi bill punchline with persistent unused/used lifecycle and zero-repeat assignment metadata.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "text": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "normalizedText": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "food_humor",
+            "hunger",
+            "pizza",
+            "cold_drinks",
+            "dessert",
+            "group_dining",
+            "table",
+            "chef",
+            "checkout",
+            "weekend",
+            "late_night"
+          ]
+        },
+        "status": { "type": "string", "enum": ["unused", "used"] },
+        "source": { "type": "string", "enum": ["curated", "ai_generated", "owner_custom", "engine"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "usedAt": { "type": "string", "format": "date-time" },
+        "noRepeatUntil": { "type": "number" },
+        "assignedBillNumber": { "type": "string", "maxLength": 40 },
+        "assignedTargetId": { "type": "string", "maxLength": 128 },
+        "assignedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "restaurantId",
+        "text",
+        "normalizedText",
+        "category",
+        "status",
+        "source",
+        "createdAt"
+      ]
+    },
+    "PunchlineClaim": {
+      "title": "PunchlineClaim",
+      "description": "Immutable normalized-text uniqueness lock preventing duplicate punchline assignment across concurrent bills and devices.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "normalizedText": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "text": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "food_humor",
+            "hunger",
+            "pizza",
+            "cold_drinks",
+            "dessert",
+            "group_dining",
+            "table",
+            "chef",
+            "checkout",
+            "weekend",
+            "late_night"
+          ]
+        },
+        "assignedBillNumber": { "type": "string", "maxLength": 40 },
+        "assignedTargetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "claimedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId",
+        "normalizedText",
+        "text",
+        "category",
+        "assignedBillNumber",
+        "assignedTargetId",
+        "claimedByUid",
+        "createdAt"
+      ]
+    },
+    "BeverageBrand": {
+      "title": "BeverageBrand",
+      "description": "Master or restaurant-custom India beverage brand with verified logo asset metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "normalizedName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "primaryCategory": {
+          "type": "string",
+          "enum": [
+            "Cold Drinks",
+            "Energy Drinks",
+            "Fruit Juices",
+            "Water & Soda",
+            "Sports & Electrolytes",
+            "Iced Tea & Mixers"
+          ]
+        },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "logoStatus": { "type": "string", "enum": ["verified_asset", "custom_uploaded", "brand_fallback"] },
+        "brandAccentHex": { "type": "string", "maxLength": 16 },
+        "approvalStatus": { "type": "string", "enum": ["verified", "custom_pending", "custom_approved"] },
+        "ownerRestaurantId": { "type": "string", "maxLength": 128 },
+        "isPopular": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "catalogueVersion": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "normalizedName",
+        "primaryCategory",
+        "logoUrl",
+        "logoStatus",
+        "brandAccentHex",
+        "approvalStatus",
+        "isActive",
+        "catalogueVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BeverageProduct": {
+      "title": "BeverageProduct",
+      "description": "Packaged beverage product under a brand with separate logo and product artwork references.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "normalizedKey": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Cold Drinks",
+            "Energy Drinks",
+            "Fruit Juices",
+            "Water & Soda",
+            "Sports & Electrolytes",
+            "Iced Tea & Mixers"
+          ]
+        },
+        "description": { "type": "string", "maxLength": 400 },
+        "dietary": { "type": "string", "enum": ["veg", "non_veg"] },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "logoStatus": { "type": "string", "enum": ["verified_asset", "custom_uploaded", "brand_fallback"] },
+        "productImageUrl": { "type": "string", "maxLength": 500 },
+        "approvalStatus": { "type": "string", "enum": ["verified", "custom_pending", "custom_approved"] },
+        "ownerRestaurantId": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "catalogueVersion": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "brandId",
+        "brandName",
+        "name",
+        "normalizedKey",
+        "category",
+        "description",
+        "dietary",
+        "logoUrl",
+        "logoStatus",
+        "productImageUrl",
+        "approvalStatus",
+        "isActive",
+        "catalogueVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BeverageVariant": {
+      "title": "BeverageVariant",
+      "description": "Specific pack size / container variant for a beverage product without invented barcodes or MRP.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Cold Drinks",
+            "Energy Drinks",
+            "Fruit Juices",
+            "Water & Soda",
+            "Sports & Electrolytes",
+            "Iced Tea & Mixers"
+          ]
+        },
+        "packSize": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "normalizedPackKey": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "containerType": { "type": "string", "enum": ["Can", "PET Bottle", "Glass Bottle", "Tetra Pak", "Pouch"] },
+        "barcodeGtin": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 400 },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "logoStatus": { "type": "string", "enum": ["verified_asset", "custom_uploaded", "brand_fallback"] },
+        "productImageUrl": { "type": "string", "maxLength": 500 },
+        "approvalStatus": { "type": "string", "enum": ["verified", "custom_pending", "custom_approved"] },
+        "ownerRestaurantId": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "catalogueVersion": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "brandId",
+        "productId",
+        "brandName",
+        "productName",
+        "category",
+        "packSize",
+        "normalizedPackKey",
+        "containerType",
+        "barcodeGtin",
+        "description",
+        "logoUrl",
+        "logoStatus",
+        "productImageUrl",
+        "approvalStatus",
+        "isActive",
+        "catalogueVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RestaurantBeverageInventory": {
+      "title": "RestaurantBeverageInventory",
+      "description": "Restaurant-specific activated beverage SKU with selling price, live stock, and availability.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "variantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Cold Drinks",
+            "Energy Drinks",
+            "Fruit Juices",
+            "Water & Soda",
+            "Sports & Electrolytes",
+            "Iced Tea & Mixers"
+          ]
+        },
+        "packSize": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "containerType": { "type": "string", "enum": ["Can", "PET Bottle", "Glass Bottle", "Tetra Pak", "Pouch"] },
+        "barcodeGtin": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 400 },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "logoStatus": { "type": "string", "enum": ["verified_asset", "custom_uploaded", "brand_fallback"] },
+        "productImageUrl": { "type": "string", "maxLength": 500 },
+        "sellingPrice": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "stockStatus": { "type": "string", "enum": ["in_stock", "low_stock", "out_of_stock"] },
+        "isAvailable": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["verified", "custom_pending", "custom_approved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "restaurantId",
+        "brandId",
+        "productId",
+        "variantId",
+        "brandName",
+        "productName",
+        "category",
+        "packSize",
+        "containerType",
+        "barcodeGtin",
+        "description",
+        "logoUrl",
+        "logoStatus",
+        "productImageUrl",
+        "sellingPrice",
+        "stockQty",
+        "lowStockThreshold",
+        "stockStatus",
+        "isAvailable",
+        "isActive",
+        "approvalStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BeverageStockHistory": {
+      "title": "BeverageStockHistory",
+      "description": "Immutable stock change audit record for restaurant beverage inventory.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "inventoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "variantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "packSize": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "changeQty": { "type": "number" },
+        "changedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "changedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "changedByRole": { "type": "string", "enum": ["owner", "kitchen", "admin"] },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "initial_activation",
+            "add_stock",
+            "remove_stock",
+            "manual_adjustment",
+            "marked_out_of_stock",
+            "marked_available",
+            "price_updated",
+            "order_approved_deduction"
+          ]
+        },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "restaurantId",
+        "inventoryId",
+        "variantId",
+        "brandName",
+        "productName",
+        "packSize",
+        "previousQty",
+        "newQty",
+        "changeQty",
+        "changedByUid",
+        "changedByName",
+        "changedByRole",
+        "reason",
+        "note",
+        "createdAt"
+      ]
+    },
+    "PlatformIntegration": {
+      "title": "PlatformIntegration",
+      "description": "Per-restaurant India-wide food delivery and ordering platform integration status and capability checks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "providerKey": {
+          "type": "string",
+          "enum": [
+            "zomato",
+            "swiggy",
+            "toing",
+            "magicpin",
+            "ownly",
+            "swish",
+            "dotpe",
+            "uengage",
+            "tipplr",
+            "flipkart",
+            "urbanpiper",
+            "custom_aggregator"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_available",
+            "not_connected",
+            "application_required",
+            "approval_pending",
+            "credentials_required",
+            "connected",
+            "sync_error",
+            "disconnected",
+            "pending_approval",
+            "error"
+          ]
+        },
+        "outletId": { "type": "string" },
+        "grantedPermissions": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "providerKey", "status", "updatedAt"]
+    },
+    "PlatformRegistryEntry": {
+      "title": "PlatformRegistryEntry",
+      "description": "Dynamic restaurant-extensible verified platform discovery entry for future food delivery platforms.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "platformName": { "type": "string" },
+        "providerKey": { "type": "string" },
+        "category": { "type": "string" },
+        "officialWebsite": { "type": "string" },
+        "documentationUrl": { "type": "string" },
+        "apiAvailability": { "type": "string" },
+        "integrationMethod": { "type": "string" },
+        "feeDisclosure": { "type": "string" },
+        "integrationStatus": { "type": "string" },
+        "addedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "providerKey", "platformName", "category", "addedByUid", "createdAt"]
+    },
+    "PlatformCredentialMeta": {
+      "title": "PlatformCredentialMeta",
+      "description": "Non-secret server env var reference metadata for platform integrations. Zero raw secrets stored.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "providerKey": { "type": "string" },
+        "envSecretRefName": { "type": "string" },
+        "webhookSecretConfigured": { "type": "boolean" },
+        "apiKeyConfigured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "providerKey", "envSecretRefName", "updatedAt"]
+    },
+    "PlatformOutletMapping": {
+      "title": "PlatformOutletMapping",
+      "description": "Maps VendorEase restaurant ID to external delivery platform outlet identifier.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "providerKey": { "type": "string" },
+        "externalOutletId": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "providerKey", "updatedAt"]
+    },
+    "PlatformProductMapping": {
+      "title": "PlatformProductMapping",
+      "description": "Maps VendorEase menu items to platform-specific product IDs, prices, and sync state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "menuItemId": { "type": "string" },
+        "menuItemName": { "type": "string" },
+        "zomatoProductId": { "type": "string" },
+        "swiggyProductId": { "type": "string" },
+        "otherPlatformProductId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "menuItemId", "menuItemName", "updatedAt"]
+    },
+    "ExternalOrder": {
+      "title": "ExternalOrder",
+      "description": "Unified external platform order from webhook API or clearly labeled manual fallback entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "sourcePlatform": { "type": "string" },
+        "externalOrderId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "entryMode": { "type": "string", "enum": ["webhook_api", "manual_fallback"] },
+        "grossTotal": { "type": "number" },
+        "netEstimatedSettlement": { "type": "number" },
+        "orderStatus": { "type": "string" },
+        "kotIssued": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "sourcePlatform", "externalOrderId", "idempotencyKey", "entryMode", "updatedAt"]
+    },
+    "ExternalOrderEvent": {
+      "title": "ExternalOrderEvent",
+      "description": "Immutable event log for external order lifecycle and webhook ingestion.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "externalOrderId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "signatureVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "externalOrderId", "eventType", "createdAt"]
+    },
+    "PlatformWebhook": {
+      "title": "PlatformWebhook",
+      "description": "Webhook endpoint configuration metadata and delivery health per platform.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "providerKey": { "type": "string" },
+        "endpointPath": { "type": "string" },
+        "signatureHeader": { "type": "string" },
+        "secretConfigured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "providerKey", "endpointPath", "updatedAt"]
+    },
+    "PlatformSyncLog": {
+      "title": "PlatformSyncLog",
+      "description": "Audit log of connection tests, menu/stock sync pushes, and status updates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "providerKey": { "type": "string" },
+        "syncType": { "type": "string" },
+        "status": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "providerKey", "syncType", "status", "createdAt"]
+    },
+    "PlatformSettlementRecord": {
+      "title": "PlatformSettlementRecord",
+      "description": "Imported CSV or reconciled payout statement separating gross sales from net settlement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "providerKey": { "type": "string" },
+        "statementRef": { "type": "string" },
+        "grossSales": { "type": "number" },
+        "platformCommission": { "type": "number" },
+        "platformFees": { "type": "number" },
+        "netSettlement": { "type": "number" },
+        "settlementStatus": { "type": "string", "enum": ["pending", "received", "disputed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "providerKey", "statementRef", "netSettlement", "settlementStatus"]
+    },
+    "PlatformIntegrationAuditLog": {
+      "title": "PlatformIntegrationAuditLog",
+      "description": "Immutable owner action audit trail for platform configuration, tests, and dispatches.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "providerKey": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "action": { "type": "string" },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "actorUid", "action", "createdAt"]
+    },
+    "SplitBillSession": {
+      "title": "SplitBillSession",
+      "description": "Multi-person split bill session anchored to a consolidated dining session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "method": { "type": "string", "enum": ["equal", "item_wise", "custom_amount", "pay_full"] },
+        "grandTotal": { "type": "number" },
+        "totalVerifiedPayment": { "type": "number" },
+        "pendingPayment": { "type": "number" },
+        "overallStatus": { "type": "string", "enum": ["unpaid", "partially_paid", "paid"] },
+        "createdByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "sessionId", "method", "grandTotal", "overallStatus", "createdByUid"]
+    },
+    "SplitBillParticipant": {
+      "title": "SplitBillParticipant",
+      "description": "Individual participant share, payment claim, owner verification, and independent kitchen eligibility.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "splitBillId": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "participantId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "allocatedAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "paymentStatus": { "type": "string" },
+        "kitchenEligible": { "type": "boolean" },
+        "kitchenApproved": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "splitBillId", "restaurantId", "participantId", "allocatedAmount", "paymentStatus"]
+    },
+    "SplitBillAuditLog": {
+      "title": "SplitBillAuditLog",
+      "description": "Immutable audit trail for split creation, UTR submissions, bank verifications, approvals, rejections, and refunds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "restaurantId": { "type": "string" },
+        "splitBillId": { "type": "string" },
+        "action": { "type": "string" },
+        "amount": { "type": "number" },
+        "actorUid": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "splitBillId", "action", "actorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles isolated to the owner UID."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Restaurant profile, tax config, and active UPI payment settings."
+    },
+    "/restaurants/{restaurantId}/staff/{staffUid}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Authorized owner and kitchen chef staff assignments per restaurant."
+    },
+    "/restaurants/{restaurantId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Food and Beverage catalog categories with icons, photos, ordering, and active state."
+    },
+    "/restaurants/{restaurantId}/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/RestaurantTable" },
+      "description": "Floor tables with capacity, section, QR validation token, and state."
+    },
+    "/restaurants/{restaurantId}/seats/{seatId}": {
+      "schema": { "$ref": "#/entities/TableSeat" },
+      "description": "Individual seat status and order linkage without customer PII."
+    },
+    "/restaurants/{restaurantId}/diningSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DiningSession" },
+      "description": "Consolidated table session tracking per-order payment progress, immutable billNumber, and Hindi bill punchline."
+    },
+    "/restaurants/{restaurantId}/privateSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/WifiSettings" },
+      "description": "Private Wi-Fi credentials restricted to staff and payment-verified guests."
+    },
+    "/restaurants/{restaurantId}/wifiPasses/{customerUid}": {
+      "schema": { "$ref": "#/entities/WifiPass" },
+      "description": "Verification pass granted by owner upon confirming 100% payment."
+    },
+    "/restaurants/{restaurantId}/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Restaurant menu items, optional variants/toppings, discount pricing, and live stock status."
+    },
+    "/restaurants/{restaurantId}/stockMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Immutable stock movement audit trail for manual adjustments and order-approval deductions."
+    },
+    "/restaurants/{restaurantId}/customers/{customerUid}": {
+      "schema": { "$ref": "#/entities/CustomerRecord" },
+      "description": "Restaurant-scoped customer records with consent and privacy deletion controls. Strictly self or owner readable."
+    },
+    "/restaurants/{restaurantId}/kitchenTickets/{orderId}": {
+      "schema": { "$ref": "#/entities/KitchenTicket" },
+      "description": "Kitchen-safe preparation tickets containing zero financial or customer contact information."
+    },
+    "/restaurants/{restaurantId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders linked to instant bill number, punchline, table, seats, session, 100% payment verification, and kitchen approval. Readable strictly by owning customer or restaurant owner."
+    },
+    "/restaurants/{restaurantId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/OrderAuditLog" },
+      "description": "Immutable audit logs recording every payment submission, owner verification, kitchen approval, and prep state change."
+    },
+    "/restaurants/{restaurantId}/punchlines/{punchlineId}": {
+      "schema": { "$ref": "#/entities/PunchlineDocument" },
+      "description": "Persistent Hindi bill punchline bank with atomic one-way unused->used state transitions."
+    },
+    "/restaurants/{restaurantId}/punchlineClaims/{claimHash}": {
+      "schema": { "$ref": "#/entities/PunchlineClaim" },
+      "description": "Create-only normalized-text uniqueness lock ensuring zero repeated punchlines across bills and devices."
+    },
+    "/beverageBrands/{brandId}": {
+      "schema": { "$ref": "#/entities/BeverageBrand" },
+      "description": "Master and restaurant-scoped Indian beverage brands with authentic logo metadata."
+    },
+    "/beverageProducts/{productId}": {
+      "schema": { "$ref": "#/entities/BeverageProduct" },
+      "description": "Beverage product catalog entries separate from individual pack sizes."
+    },
+    "/beverageVariants/{variantId}": {
+      "schema": { "$ref": "#/entities/BeverageVariant" },
+      "description": "Pack sizes and container types linked to beverage products."
+    },
+    "/restaurantBeverageInventory/{inventoryId}": {
+      "schema": { "$ref": "#/entities/RestaurantBeverageInventory" },
+      "description": "Restaurant-isolated activated beverage inventory with live stock, selling prices, and availability."
+    },
+    "/beverageStockHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/BeverageStockHistory" },
+      "description": "Immutable audit log of beverage stock additions, removals, status updates, and order deductions."
+    },
+    "/platformIntegrations/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformIntegration" },
+      "description": "Per-restaurant Zomato, Swiggy, and aggregator integration state."
+    },
+    "/platformCredentials/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformCredentialMeta" },
+      "description": "Non-secret server env var references for platform integrations."
+    },
+    "/platformOutletMappings/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformOutletMapping" },
+      "description": "Restaurant-to-platform outlet identifier mappings."
+    },
+    "/platformProductMappings/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformProductMapping" },
+      "description": "Menu item mapping across Zomato, Swiggy, and bridges."
+    },
+    "/externalOrders/{docId}": {
+      "schema": { "$ref": "#/entities/ExternalOrder" },
+      "description": "Unified external platform orders (webhook API or manual fallback)."
+    },
+    "/externalOrderEvents/{docId}": {
+      "schema": { "$ref": "#/entities/ExternalOrderEvent" },
+      "description": "Immutable lifecycle events for external platform orders."
+    },
+    "/platformWebhooks/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformWebhook" },
+      "description": "Signed webhook configuration metadata and delivery health."
+    },
+    "/platformSyncLogs/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformSyncLog" },
+      "description": "Platform sync and live connection test logs."
+    },
+    "/platformSettlementRecords/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformSettlementRecord" },
+      "description": "Verified CSV payout statements distinguishing gross vs net settlement."
+    },
+    "/platformIntegrationAuditLogs/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformIntegrationAuditLog" },
+      "description": "Immutable audit trail for platform integration actions."
+    },
+    "/platformRegistryEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/PlatformRegistryEntry" },
+      "description": "Dynamic restaurant-extensible verified platform discovery entries."
+    },
+    "/splitBillSessions/{splitBillId}": {
+      "schema": { "$ref": "#/entities/SplitBillSession" },
+      "description": "Consolidated multi-person split bill session records."
+    },
+    "/splitBillParticipants/{participantDocId}": {
+      "schema": { "$ref": "#/entities/SplitBillParticipant" },
+      "description": "Per-participant share allocation, UTR claim, verification, and kitchen approval gating."
+    },
+    "/splitBillAuditLogs/{auditId}": {
+      "schema": { "$ref": "#/entities/SplitBillAuditLog" },
+      "description": "Immutable audit trail for split bill payment and approval actions."
+    }
+  }
+}

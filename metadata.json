@@ -1,0 +1,6 @@
+{
+  "name": "VendorEase",
+  "description": "Responsive restaurant and cafe management application with separate Owner, Kitchen Chef, and Customer dashboards, stock control, and manual UPI QR payment verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
